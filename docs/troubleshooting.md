@@ -41,6 +41,7 @@
 | Symptom | Cause | Fix |
 |---|---|---|
 | Chart or Excel links are **empty** in Teams | `sandbox:` links from Code Interpreter | Don't attach Code Interpreter (the scripts never do). `06-test-foundry-agent.ps1` warns about `sandbox:` links. |
+| The PNG doesn't show in the Microsoft 365 Copilot chat, only a link | M365 Copilot strips markdown images from external domains | Expected. The agent leads with an **Open the chart** link that opens the PNG in the browser. Re-run `04`, `05` and `07` if your agent still returns the old `markdown`. |
 | `401` from the file service | The connection key doesn't match the Container App secret (e.g. after a key rotation) | Re-run `05`, then `07`. |
 | `404` on an older link | File expired or replica restarted | Expected. Ask again, or use durable storage (see [file-service.md](file-service.md#storage-and-retention)). |
 | ACR build fails | Policy or quota on the registry | Run `az acr build -r <acr> -t test file-service` to see the logs. |

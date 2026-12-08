@@ -19,11 +19,11 @@ Every `POST` requires the `x-api-key` header and returns:
   "filename": "Revenue-by-region.png",
   "sizeBytes": 47842,
   "expiresUtc": "2026-01-08T10:00:00Z",
-  "markdown": "![Revenue by region](https://...png)\n\n[Download Revenue-by-region.png](https://...png)"
+  "markdown": "**[Open the chart: Revenue by region](https://...png)**\n\n![Revenue by region](https://...png)\n\n[Download Revenue-by-region.png](https://...png?download=1)"
 }
 ```
 
-The agent is told to paste `markdown` **verbatim**, so the PNG shows inline in Teams and the download link works.
+The agent is told to paste `markdown` **verbatim**, at the start of its answer. The Microsoft 365 Copilot app strips images from external domains and only keeps links, so the **Open the chart** link comes first: it opens the PNG in the browser (served inline; `?download=1` forces a download). Clients that render markdown images still show the preview.
 
 Example chart request:
 

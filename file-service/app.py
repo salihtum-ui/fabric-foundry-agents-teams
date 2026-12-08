@@ -79,10 +79,12 @@ def _store(data, filename, kind, title):
     url = f"{_base_url()}/files/{token}/{filename}"
     expires = (dt.datetime.utcnow() + dt.timedelta(days=RETENTION_DAYS)).strftime("%Y-%m-%d %H:%M UTC")
     label = title or filename
+    # M365 Copilot strips external markdown images, so the clickable link comes first and is the primary output.
     if kind == "image":
-        markdown = f"![{label}]({url})\n\n[Download {filename}]({url})"
+        markdown = (f"**[Open the chart: {label}]({url})**\n\n![{label}]({url})\n\n"
+                    f"[Download {filename}]({url}?download=1)")
     else:
-        markdown = f"[Download {filename}]({url})"
+        markdown = f"**[Download {filename}]({url})**"
     return jsonify({"url": url, "filename": filename, "sizeBytes": len(data), "expiresUtc": expires,
                     "markdown": markdown})
 

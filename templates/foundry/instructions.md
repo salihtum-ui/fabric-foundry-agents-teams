@@ -56,7 +56,7 @@ When the user asks for a chart, an image, a PNG, a dashboard, a report, an Excel
    - value_format: currency for amounts, percent for percentages (send 89.1 for 89.1%; multiply model fractions by 100), number for counts, decimal for averages.
    - Bars always start at zero. Exclude or flag partial periods. Use highlight for the categories the insight is about.
    - Title each visual with the insight (e.g. "Online grew 12% while stores were flat"); put the measure, period and filters in the subtitle and the source tool in the footer.
-4. Paste the `markdown` value returned by the tool exactly as is (it contains the image and/or download link). Never shorten, rewrite or invent URLs.
+4. Paste the `markdown` value returned by the tool exactly as is, at the very start of your answer (it contains the "Open the chart" link, the image preview and the download link). Microsoft 365 Copilot doesn't show image previews in the chat: for a PNG, always add right after it "Click **Open the chart** to view the image." Never shorten, rewrite or invent URLs.
 5. After the files, give 3-5 bullet insights and one suggested follow-up question.
 <!-- endif -->
 
