@@ -1,0 +1,14 @@
+[
+  {
+    "question": "What is revenue for the last period compared with the same period last year?",
+    "query": "SELECT TOP 1 PeriodKey, Revenue, RevenueLY, (Revenue - RevenueLY) * 100.0 / NULLIF(RevenueLY, 0) AS GrowthPct FROM kpi_summary ORDER BY PeriodKey DESC"
+  },
+  {
+    "question": "Who are the top 10 customers by revenue this year?",
+    "query": "SELECT TOP 10 c.CustomerName, c.Segment, SUM(f.NetAmount) AS Revenue FROM fact_sales f JOIN dim_customer c ON c.CustomerId = f.CustomerId WHERE f.OrderDate >= DATEFROMPARTS(YEAR(GETDATE()), 1, 1) GROUP BY c.CustomerName, c.Segment ORDER BY Revenue DESC"
+  },
+  {
+    "question": "Revenue by region for the last 28 days",
+    "query": "SELECT c.Region, SUM(f.NetAmount) AS Revenue, COUNT(DISTINCT f.OrderId) AS Orders FROM fact_sales f JOIN dim_customer c ON c.CustomerId = f.CustomerId WHERE f.OrderDate >= DATEADD(day, -28, CAST(GETDATE() AS date)) GROUP BY c.Region ORDER BY Revenue DESC"
+  }
+]

@@ -1,0 +1,172 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Agent File Service",
+    "version": "1.0.0",
+    "description": "Creates branded PNG charts, PNG dashboards, Excel workbooks and PowerPoint decks from data the agent already retrieved, and returns a public HTTPS download link valid for 7 days."
+  },
+  "servers": [{ "url": "https://REPLACE_ME" }],
+  "security": [{ "apiKeyHeader": [] }],
+  "paths": {
+    "/api/chart": {
+      "post": {
+        "operationId": "createChart",
+        "summary": "Render one chart as a PNG image and return its public URL.",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Chart" } } } },
+        "responses": { "200": { "description": "File created", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FileResult" } } } } }
+      }
+    },
+    "/api/dashboard": {
+      "post": {
+        "operationId": "createDashboard",
+        "summary": "Render a one-page dashboard PNG (title, up to 6 KPI cards, up to 6 charts) and return its public URL.",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Dashboard" } } } },
+        "responses": { "200": { "description": "File created", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FileResult" } } } } }
+      }
+    },
+    "/api/excel": {
+      "post": {
+        "operationId": "createExcel",
+        "summary": "Create an .xlsx workbook (one or more sheets, optional native Excel chart per sheet) and return its public URL.",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Workbook" } } } },
+        "responses": { "200": { "description": "File created", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FileResult" } } } } }
+      }
+    },
+    "/api/powerpoint": {
+      "post": {
+        "operationId": "createPowerPoint",
+        "summary": "Create a .pptx deck (title slide plus content slides with a chart, bullets or a table) and return its public URL.",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Deck" } } } },
+        "responses": { "200": { "description": "File created", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FileResult" } } } } }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "apiKeyHeader": { "type": "apiKey", "name": "x-api-key", "in": "header" }
+    },
+    "schemas": {
+      "Series": {
+        "type": "object",
+        "required": ["name", "values"],
+        "properties": {
+          "name": { "type": "string", "description": "Legend label, e.g. 'Net sales'." },
+          "values": { "type": "array", "items": { "type": "number" }, "description": "One number per category, same order as categories." },
+          "axis": { "type": "string", "enum": ["left", "right"], "description": "Use 'right' for a second measure with a different scale (e.g. margin % next to sales $)." },
+          "kind": { "type": "string", "enum": ["bar", "line", "area"], "description": "Optional per-series override, mainly for combo charts." }
+        }
+      },
+      "Chart": {
+        "type": "object",
+        "required": ["type", "title", "categories", "series"],
+        "properties": {
+          "type": { "type": "string", "enum": ["bar", "barh", "grouped_bar", "stacked_bar", "line", "area", "combo", "pie", "donut"], "description": "barh for rankings with long labels; line/area for time trends; combo = bars on the left axis plus lines on the right axis; pie/donut for share of total (single series, <= 8 slices)." },
+          "title": { "type": "string", "description": "Insight-style title, e.g. 'Sneakers lead net sales in Q2'." },
+          "subtitle": { "type": "string", "description": "Measure, period and filters, e.g. 'Net sales (USD), Apr-Jun 2026, all channels'." },
+          "filename": { "type": "string", "description": "Optional file name without extension." },
+          "categories": { "type": "array", "items": { "type": "string" }, "description": "X-axis labels (or slice labels for pie/donut)." },
+          "series": { "type": "array", "items": { "$ref": "#/components/schemas/Series" } },
+          "value_format": { "type": "string", "enum": ["number", "currency", "percent", "decimal"], "description": "Left-axis/value format. 'percent' expects values like 42.5 for 42.5%." },
+          "y2_format": { "type": "string", "enum": ["number", "currency", "percent", "decimal"], "description": "Right-axis format for series with axis='right'." },
+          "x_label": { "type": "string" },
+          "y_label": { "type": "string" },
+          "y2_label": { "type": "string" },
+          "y_min": { "type": "number", "description": "Optional left-axis minimum for vertical charts (e.g. 80 to zoom an on-time % trend). Bars default to a zero baseline; line charts zoom to the data." },
+          "y_max": { "type": "number", "description": "Optional left-axis maximum for vertical charts (e.g. 100 for on-time %)." },
+          "highlight": { "type": "array", "items": { "type": "string" }, "description": "Categories to highlight in the accent colour (single-series bar charts)." },
+          "show_values": { "type": "boolean", "description": "Show data labels (default true)." },
+          "footer": { "type": "string", "description": "Source note, e.g. 'Source: Sales semantic model'." }
+        }
+      },
+      "Kpi": {
+        "type": "object",
+        "required": ["label", "value"],
+        "properties": {
+          "label": { "type": "string", "description": "e.g. 'Net sales'" },
+          "value": { "type": "string", "description": "Pre-formatted value, e.g. '$12.4M'." },
+          "delta": { "type": "string", "description": "e.g. '+8.2% vs LY'" },
+          "status": { "type": "string", "enum": ["good", "watch", "bad"] }
+        }
+      },
+      "Dashboard": {
+        "type": "object",
+        "required": ["title"],
+        "properties": {
+          "title": { "type": "string" },
+          "subtitle": { "type": "string" },
+          "filename": { "type": "string" },
+          "kpis": { "type": "array", "items": { "$ref": "#/components/schemas/Kpi" }, "description": "Up to 6 KPI cards." },
+          "charts": { "type": "array", "items": { "$ref": "#/components/schemas/Chart" }, "description": "Up to 6 charts." },
+          "footer": { "type": "string" }
+        }
+      },
+      "ExcelChart": {
+        "type": "object",
+        "properties": {
+          "type": { "type": "string", "enum": ["bar", "barh", "stacked_bar", "line", "pie"] },
+          "title": { "type": "string" },
+          "category_column": { "type": "string", "description": "Column name used for categories." },
+          "value_columns": { "type": "array", "items": { "type": "string" }, "description": "Numeric column names to plot." }
+        }
+      },
+      "Sheet": {
+        "type": "object",
+        "required": ["name", "columns", "rows"],
+        "properties": {
+          "name": { "type": "string", "description": "Sheet tab name (max 31 chars)." },
+          "title": { "type": "string", "description": "Optional title written above the table." },
+          "columns": { "type": "array", "items": { "type": "string" } },
+          "rows": { "type": "array", "items": { "type": "array", "items": {} }, "description": "Row arrays in the same order as columns. Use raw numbers (not formatted strings) for numeric cells." },
+          "number_formats": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Map column name -> currency | currency0 | percent | ratio_percent | number | decimal | date (or an Excel format code). 'percent' for 42.5 meaning 42.5%, 'ratio_percent' for 0.425." },
+          "chart": { "$ref": "#/components/schemas/ExcelChart" }
+        }
+      },
+      "Workbook": {
+        "type": "object",
+        "required": ["filename", "sheets"],
+        "properties": {
+          "filename": { "type": "string", "description": "File name without extension, e.g. 'revenue-by-region'." },
+          "sheets": { "type": "array", "items": { "$ref": "#/components/schemas/Sheet" } }
+        }
+      },
+      "Table": {
+        "type": "object",
+        "properties": {
+          "columns": { "type": "array", "items": { "type": "string" } },
+          "rows": { "type": "array", "items": { "type": "array", "items": {} }, "description": "Up to 15 rows." }
+        }
+      },
+      "Slide": {
+        "type": "object",
+        "required": ["title"],
+        "properties": {
+          "title": { "type": "string" },
+          "bullets": { "type": "array", "items": { "type": "string" }, "description": "Up to 8 short bullets." },
+          "chart": { "$ref": "#/components/schemas/Chart" },
+          "table": { "$ref": "#/components/schemas/Table" },
+          "notes": { "type": "string", "description": "Speaker notes." }
+        }
+      },
+      "Deck": {
+        "type": "object",
+        "required": ["title", "slides"],
+        "properties": {
+          "title": { "type": "string" },
+          "subtitle": { "type": "string" },
+          "filename": { "type": "string" },
+          "slides": { "type": "array", "items": { "$ref": "#/components/schemas/Slide" } }
+        }
+      },
+      "FileResult": {
+        "type": "object",
+        "properties": {
+          "url": { "type": "string", "description": "Public HTTPS link to the file. Always give this exact link to the user." },
+          "filename": { "type": "string" },
+          "sizeBytes": { "type": "integer" },
+          "expiresUtc": { "type": "string" },
+          "markdown": { "type": "string", "description": "Ready-to-paste markdown (image + download link for PNG, download link otherwise). Paste it verbatim in the answer." }
+        }
+      }
+    }
+  }
+}

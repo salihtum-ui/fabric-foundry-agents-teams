@@ -1,0 +1,96 @@
+{
+  "solution": {
+    "name": "Contoso Sales Analyst",
+    "language": "English",
+    "disclaimer": "Sample data for demonstration purposes only."
+  },
+  "azure": {
+    "tenantId": "<entra-tenant-guid>"
+  },
+  "fabric": {
+    "workspaceId": "<fabric-workspace-guid>",
+    "dataAgent": {
+      "displayName": "Sales Advisor",
+      "description": "Answers questions about sales, customers and products from the Sales_Gold lakehouse and the Sales semantic model. Read-only.",
+      "instructionsFile": "templates/data-agent/instructions.md",
+      "sources": {
+        "lakehouse": {
+          "id": "<lakehouse-guid>",
+          "displayName": "Sales_Gold",
+          "description": "Curated sales facts, customer and product dimensions, and pre-aggregated KPI tables.",
+          "instructions": "T-SQL on the lakehouse SQL analytics endpoint. Use TOP n, never LIMIT. Prefer the kpi_* tables for headline numbers; filter and aggregate the large fact tables.",
+          "includeTables": ["*"],
+          "excludeTables": ["_*", "tmp_*"],
+          "descriptionsFile": "templates/data-agent/lakehouse-descriptions.json",
+          "fewShotsFile": "templates/data-agent/fewshots.json"
+        },
+        "semanticModel": {
+          "id": "<semantic-model-guid>",
+          "displayName": "Sales Model",
+          "description": "Governed Power BI semantic model with sales measures (revenue, margin, orders, growth vs last year).",
+          "instructions": "Use the governed measures for totals, trends and rankings. Use the lakehouse for row-level detail."
+        },
+        "ontology": {
+          "id": "<ontology-guid-or-empty>",
+          "displayName": "SalesOntology",
+          "entityDescriptionsFile": "templates/data-agent/ontology-descriptions.json"
+        }
+      }
+    }
+  },
+  "foundry": {
+    "subscriptionId": "<azure-subscription-guid>",
+    "resourceGroup": "rg-sales-agent",
+    "location": "eastus2",
+    "account": "<globally-unique-foundry-account-name>",
+    "project": "sales-agent",
+    "projectDisplayName": "Sales Analyst",
+    "model": {
+      "name": "gpt-5.4-mini",
+      "version": "2026-03-17",
+      "sku": "GlobalStandard",
+      "capacity": 100
+    },
+    "agentName": "sales-analyst",
+    "agentDescription": "Sales analyst grounded on Fabric IQ (semantic model, ontology, data agent). Produces charts, dashboards, Excel and PowerPoint files.",
+    "instructionsFile": "templates/foundry/instructions.md",
+    "tools": {
+      "semanticModel": true,
+      "ontology": true,
+      "dataAgent": true,
+      "fileService": true
+    },
+    "toolLabels": {
+      "semanticModel": "semantic-model",
+      "ontology": "ontology",
+      "dataAgent": "data-agent",
+      "fileService": "files"
+    }
+  },
+  "fileService": {
+    "appName": "agent-files",
+    "retentionDays": 7,
+    "branding": {
+      "name": "Contoso Sales",
+      "primaryColor": "#0F6CBD",
+      "accentColor": "#F7630C",
+      "disclaimer": "Sample data - Contoso Sales Analyst",
+      "numberLocale": "en",
+      "currencySymbol": "$",
+      "logo": "",
+      "logoWhite": ""
+    }
+  },
+  "m365": {
+    "displayName": "Sales Analyst",
+    "shortDescription": "Ask sales questions in plain language and get answers, charts, Excel and PowerPoint files.",
+    "fullDescription": "Ask questions about revenue, margin, customers and products. The agent queries the Fabric semantic model, ontology and data agent through Fabric IQ, then produces branded charts, dashboards, Excel workbooks and PowerPoint decks.",
+    "developerName": "Contoso",
+    "developerWebsiteUrl": "https://www.example.com",
+    "privacyUrl": "https://www.example.com/privacy",
+    "termsOfUseUrl": "https://www.example.com/terms",
+    "colorIcon": "assets/icon-color-192.png",
+    "outlineIcon": "assets/icon-outline-32.png",
+    "publishScope": "Shared"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "tables": {
+    "kpi_summary": {
+      "description": "One row per period with headline KPIs (revenue, orders, margin %, growth vs last year). Use for dashboards and headline numbers.",
+      "columns": {
+        "PeriodKey": "Period as yyyymm, e.g. 202610",
+        "Revenue": "Net revenue in the reporting currency",
+        "RevenueLY": "Net revenue for the same period last year",
+        "Orders": "Number of orders",
+        "MarginPct": "Gross margin, 0-100"
+      }
+    },
+    "fact_sales": {
+      "description": "Order lines (one row per order line). Large table: always filter by date and aggregate.",
+      "columns": {
+        "OrderId": "Order identifier",
+        "OrderDate": "Order date",
+        "CustomerId": "Customer key (join dim_customer)",
+        "ProductId": "Product key (join dim_product)",
+        "Quantity": "Units sold",
+        "NetAmount": "Net amount after discounts"
+      }
+    },
+    "dim_customer": {
+      "description": "Customers with segment and region.",
+      "columns": {
+        "CustomerId": "Customer key",
+        "CustomerName": "Customer name",
+        "Segment": "Customer segment: Enterprise, SMB, Consumer",
+        "Region": "Sales region code"
+      }
+    }
+  }
+}

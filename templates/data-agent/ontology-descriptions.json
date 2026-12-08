@@ -1,0 +1,6 @@
+{
+  "Customer": "A company or person that places orders. Identified by CustomerId; has a segment (Enterprise, SMB, Consumer) and a sales region.",
+  "Product": "A sellable item with category and list price. Identified by ProductId.",
+  "Order": "A customer purchase made on a date, made of one or more order lines.",
+  "Region": "Sales region. Filter by region code; aliases include the main city of the region."
+}
